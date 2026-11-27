@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Единый реестр продуктов и сервисов подразделения: владельцы, ценность, ресурсы, цели и зависимости.">
+<title>Портфель · Продукты и сервисы</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23245bcb'/%3E%3Cpath d='M11 12h8v8h-8zm11 0h7v8h-7zm-11 11h8v6h-8zm11 0h7v6h-7z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css?v=dabbcec3cf"><script defer src="file-store.js?v=a9e7de5772"></script><script defer src="team-register.js?v=9c32c2c44f"></script><link rel="stylesheet" href="analytics.css?v=97f24070ce"><script defer src="analytics.js?v=eb54073d4f"></script><script defer src="app.js?v=4396d3d5cf"></script>
+</head>
+<body>
+<a class="skip" href="#main">К содержимому</a>
+<aside class="sidebar">
+  <a class="brand" href="#products"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Портфель<span class="brand-label">Личный кабинет CPO</span></a>
+  <div class="workspace"><span class="workspace-icon">П</span><div><strong>Моё подразделение</strong><small>Продукты и сервисы</small></div></div>
+  <nav aria-label="Разделы портфеля">
+    <a href="#products" data-nav="products"><span aria-hidden="true">▦</span>Все продукты<b id="nav-count">0</b></a>
+    <a href="#matrix" data-nav="matrix"><span aria-hidden="true">⊞</span>Матрица устойчивости</a>
+    <a href="#goals" data-nav="goals"><span aria-hidden="true">◎</span>Цели блока</a>
+    <a href="#dependencies" data-nav="dependencies"><span aria-hidden="true">⤢</span>Зависимости</a>
+    <a href="#analytics" data-nav="analytics"><span aria-hidden="true">▥</span>Аналитика</a>
+    <a href="#metric-catalog" data-nav="metric-catalog"><span aria-hidden="true">≡</span>Справочник метрик</a>
+    <a href="#tariff-catalog" data-nav="tariff-catalog"><span aria-hidden="true">₽</span>Справочник тарифов</a>
+    <a href="#review" data-nav="review"><span aria-hidden="true">◇</span>Портфельный разбор</a>
+  </nav>
+  <div class="side-note"><span class="tiny-dot"></span><strong>Сначала собрать картину</strong><p>Добавляйте продукты сейчас. Цели и метрики можно уточнить позже.</p></div>
+  <div class="sidebar-bottom"><button data-action="help">ⓘ Как устроен прототип</button><div class="profile"><span>М</span><div><strong>Личное пространство</strong><small>Данные в локальном файле</small></div></div></div>
+</aside>
+<div class="app-shell">
+<header class="topbar"><span>Подразделение <span class="crumb">/</span> <strong id="crumb">Все продукты</strong></span><div class="top-actions"><span class="saved" id="save-status"><i></i>На этом устройстве</span><button class="btn compact" id="mode-button" data-action="toggle-demo">Посмотреть демо</button></div></header>
+<main id="main" tabindex="-1"></main>
+<footer class="page-footer"><span>Портфель · Рабочий прототип</span><span>Портфель хранится в локальном JSON-файле.</span></footer>
+</div>
+<dialog id="panel" class="panel" aria-labelledby="panel-title"></dialog>
+<dialog id="modal" class="modal" aria-labelledby="modal-title"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<input id="open-local-file" type="file" accept="application/json,.json" hidden>
+<input id="import-file" type="file" multiple accept="application/json,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.xlsx" hidden>
+</body></html>

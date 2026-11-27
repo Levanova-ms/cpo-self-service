@@ -1,0 +1,22 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+require('../dist/file-store.js');
+const validate=d=>{if(!d||d.schemaVersion!==1||!Array.isArray(d.products))throw Error('Invalid portfolio');return d;};
+const value=n=>({schemaVersion:1,products:[{name:n}]});
+const handle=(name='portfolio.json',initial=value('original'))=>{
+  const h={name,text:JSON.stringify(initial),permission:'granted',failWrite:false,failClose:false,aborts:0};
+  h.requestPermission=async()=>h.permission;
+  h.getFile=async()=>{const content=h.text;return {size:Buffer.byteLength(content),text:async()=>content};};
+  h.isSameEntry=async other=>h===other;
+  h.createWritable=async()=>{let pending;return {write:async text=>{if(h.failWrite)throw Error('disk full');pending=text;},close:async()=>{if(h.failClose)throw Error('close failed');h.text=pending;},abort:async()=>{h.aborts++;}};};
+  return h;
+};
+test('opens validated data and writes through the same handle',async()=>{const store=new PortfolioFileStore(validate),h=handle();assert.equal((await store.open(h)).products[0].name,'original');await store.save(value('edited'));assert.equal(JSON.parse(h.text).products[0].name,'edited');assert.equal(store.lastText,h.text);});
+test('a rejected open leaves the previous handle and data intact',async()=>{const store=new PortfolioFileStore(validate),good=handle(),bad=handle('invalid.json');await store.open(good);bad.text='{';await assert.rejects(store.open(bad));assert.equal(store.handle,good);assert.equal(JSON.parse(store.lastText).products[0].name,'original');});
+test('external changes are preserved and write is aborted',async()=>{const store=new PortfolioFileStore(validate),h=handle();await store.open(h);h.text=JSON.stringify(value('external'));await assert.rejects(store.save(value('stale')),{code:'conflict'});assert.equal(JSON.parse(h.text).products[0].name,'external');assert.equal(h.aborts,1);assert.equal(store.busy,false);});
+test('denied permission keeps original file and permits retry',async()=>{const store=new PortfolioFileStore(validate),h=handle();await store.open(h);h.permission='denied';await assert.rejects(store.save(value('new')),{code:'permission'});assert.equal(JSON.parse(h.text).products[0].name,'original');assert.equal(store.busy,false);h.permission='granted';await store.save(value('retried'));assert.equal(JSON.parse(h.text).products[0].name,'retried');});
+for(const failure of ['failWrite','failClose'])test(`${failure} retains original file, baseline and handle`,async()=>{const store=new PortfolioFileStore(validate),h=handle();await store.open(h);const baseline=store.lastText;h[failure]=true;await assert.rejects(store.save(value('new')));assert.equal(h.text,baseline);assert.equal(store.lastText,baseline);assert.equal(store.handle,h);assert.equal(h.aborts,1);assert.equal(store.busy,false);});
+test('save as attaches the new handle only after successful close',async()=>{const store=new PortfolioFileStore(validate),a=handle('a.json'),b=handle('b.json');await store.open(a);b.failClose=true;await assert.rejects(store.save(value('new'),b));assert.equal(store.handle,a);b.failClose=false;await store.save(value('new'),b);assert.equal(store.handle,b);assert.equal(JSON.parse(a.text).products[0].name,'original');assert.equal(JSON.parse(b.text).products[0].name,'new');});
+test('save as to the same file cannot bypass conflict detection',async()=>{const store=new PortfolioFileStore(validate),h=handle();await store.open(h);h.text=JSON.stringify(value('external'));await assert.rejects(store.save(value('stale'),h),{code:'conflict'});});
+test('serializes pending writes and rejects a second mutation',async()=>{const store=new PortfolioFileStore(validate),h=handle();await store.open(h);let release;h.requestPermission=()=>new Promise(resolve=>{release=()=>resolve('granted');});const saving=store.save(value('first'));await assert.rejects(store.save(value('second')),{code:'busy'});release();await saving;assert.equal(JSON.parse(h.text).products[0].name,'first');});
+test('oversized and invalid data are rejected before writing',async()=>{const store=new PortfolioFileStore(validate),h=handle();await store.open(h);await assert.rejects(store.save({}));await assert.rejects(store.save(value('x'.repeat(6*1024*1024))),{code:'size'});assert.equal(JSON.parse(h.text).products[0].name,'original');});
