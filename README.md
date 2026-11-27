@@ -1,1 +1,1 @@
-# cop-self-service
+# cpo-self-service
